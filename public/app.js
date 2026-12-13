@@ -98,7 +98,7 @@ async function sendOne(file, bar) {
     handleUploadUrl: '/api/blob-token',
     clientPayload: JSON.stringify({ folderId: folder.id }),
     contentType: file.type || 'application/octet-stream',
-    multipart: file.size > 50e6,
+    multipart: file.size > 20e6,
     onUploadProgress: (p) => (bar.style.width = p.percentage + '%'),
   });
   await api(`/api/folders/${folder.id}/files`, {
@@ -116,8 +116,10 @@ $('#files').addEventListener('change', async (e) => {
     q.appendChild(li);
     return li;
   });
-  let ok = 0;
-  for (let i = 0; i < files.length; i++) { // one at a time keeps big videos reliable on mobile data
+  let ok = 0, next = 0;
+const worker = async () => {
+  while (next < files.length) {
+    const i = next++;
     try {
       await sendOne(files[i], rows[i].querySelector('i'));
       rows[i].classList.add('done');
@@ -127,6 +129,8 @@ $('#files').addEventListener('change', async (e) => {
       rows[i].querySelector('.hint').textContent = (err.message || 'Failed') + ' - choose it again to retry';
     }
   }
+};
+await Promise.all([worker(), worker(), worker()]);
   say(`${ok} of ${files.length} uploaded to "${folder.name}".`, ok === files.length);
 });
 
