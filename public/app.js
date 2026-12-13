@@ -196,7 +196,7 @@ $('#dl-sel').onclick = () => zip(selected());
 $('#dl-all').onclick = () => zip([]);
 $('#del').onclick = async () => {
   const ids = selected();
-  if (!confirm(`Delete ${ids.length} file(s) from Berry Drop? This cannot be undone.`)) return;
+  if (!confirm(`Delete ${ids.length} file(s) from Berry Keep? This cannot be undone.`)) return;
   await Promise.all(ids.map((id) => api(`/api/folders/${folder.id}/files/${id}`, { method: 'DELETE' })));
   openLaptopFolder(folder);
 };
