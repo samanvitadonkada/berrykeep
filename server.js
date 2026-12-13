@@ -41,7 +41,7 @@ const auth = wrap(async (req, res, next) => {
 });
 // every lookup is scoped to the signed-in user, so folders stay private
 const ownFolder = wrap(async (req, res, next) => {
-  const f = await redis.get('folder:' + (req.params.id || req.params.fid));
+ const f = await redis.get('folder:' + (req.params.fid || req.params.id));
   if (!f || f.userId !== req.userId) return res.status(404).json({ error: 'Folder not found.' });
   req.folder = f;
   next();
