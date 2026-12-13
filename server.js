@@ -13,7 +13,8 @@ const redis = new Redis({
 
 const app = express();
 app.use(express.json());
-
+const path = require('path');
+app.use(express.static(path.join(__dirname, 'public')));
 const uid = () => crypto.randomUUID();
 const hash = (pw, salt) => crypto.scryptSync(pw, salt, 64).toString('hex');
 const wrap = (fn) => (req, res, next) => fn(req, res, next).catch((e) => res.status(500).json({ error: e.message }));
